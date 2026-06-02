@@ -44,10 +44,11 @@ export function ItemFormModal({
   const [year, setYear] = useState(item ? String(item.year) : "");
   const [condition, setCondition] = useState<ItemCondition>(item?.condition ?? "UNC");
   const [count, setCount] = useState(item ? String(item.count) : "1");
-  const [yearFrom, setYearFrom] = useState(
+  // Данные серии — только для отображения, из карточки предмета их менять нельзя.
+  const [yearFrom] = useState(
     item ? String(item.yearFrom) : defaultYearFrom != null ? String(defaultYearFrom) : "",
   );
-  const [yearTo, setYearTo] = useState(
+  const [yearTo] = useState(
     item ? String(item.yearTo) : defaultYearTo != null ? String(defaultYearTo) : "",
   );
   const [purchasePrice, setPurchasePrice] = useState(
@@ -61,7 +62,24 @@ export function ItemFormModal({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const valid = nominal.trim().length > 0;
+  // Количество: целое ≥ 1 (пустое/0/нечисло — невалидно).
+  const countNum = Number.parseInt(count, 10);
+  const countValid = Number.isInteger(countNum) && countNum >= 1;
+
+  // Год выпуска опционален, но если введён — не должен выходить за рамки серии.
+  const yearNum = year.trim() ? Number.parseInt(year, 10) : null;
+  const yfNum = Number.parseInt(yearFrom, 10);
+  const ytNum = Number.parseInt(yearTo, 10);
+  const hasRange = Number.isFinite(yfNum) && Number.isFinite(ytNum) && yfNum > 0 && ytNum > 0;
+  const yearOutOfRange =
+    yearNum != null && Number.isFinite(yearNum) && hasRange && (yearNum < yfNum || yearNum > ytNum);
+
+  const valid =
+    nominal.trim().length > 0 &&
+    currency.trim().length > 0 &&
+    country.trim().length > 0 &&
+    countValid &&
+    !yearOutOfRange;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -162,16 +180,21 @@ export function ItemFormModal({
         {/* Описание */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className={labelClass}>
-            Валюта
+            Валюта *
             <input value={currency} onChange={(e) => setCurrency(e.target.value)} placeholder="Рубль" className={fieldClass} />
           </label>
           <label className={labelClass}>
-            Страна
+            Страна *
             <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="СССР" className={fieldClass} />
           </label>
           <label className={labelClass}>
             Год выпуска
             <input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} placeholder="1980" className={fieldClass} />
+            {yearOutOfRange && (
+              <span className="text-[11px] font-normal text-rose-500">
+                Должен быть в пределах серии: {yfNum}–{ytNum}
+              </span>
+            )}
           </label>
           <label className={labelClass}>
             Состояние
@@ -184,17 +207,31 @@ export function ItemFormModal({
             </select>
           </label>
           <label className={labelClass}>
-            Количество
+            Количество *
             <input inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} placeholder="1" className={fieldClass} />
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className={labelClass}>
               Серия от
-              <input inputMode="numeric" value={yearFrom} onChange={(e) => setYearFrom(e.target.value)} className={fieldClass} />
+              <input
+                inputMode="numeric"
+                value={yearFrom}
+                disabled
+                readOnly
+                title="Данные серии нельзя изменить из карточки предмета"
+                className={`${fieldClass} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400`}
+              />
             </label>
             <label className={labelClass}>
               до
-              <input inputMode="numeric" value={yearTo} onChange={(e) => setYearTo(e.target.value)} className={fieldClass} />
+              <input
+                inputMode="numeric"
+                value={yearTo}
+                disabled
+                readOnly
+                title="Данные серии нельзя изменить из карточки предмета"
+                className={`${fieldClass} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400`}
+              />
             </label>
           </div>
         </div>
