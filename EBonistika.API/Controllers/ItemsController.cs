@@ -15,15 +15,25 @@ public class ItemsController(ItemsService itemsService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ItemDto>> Create([FromBody] CreateItemDto dto)
     {
-        var item = await itemsService.CreateAsync(dto);
-        return item is null ? NotFound() : CreatedAtAction(nameof(GetAll), new { seriesId = item.SeriesId }, item);
+        var result = await itemsService.CreateAsync(dto);
+        return result.Status switch
+        {
+            ItemMutationStatus.NotFound => NotFound(),
+            ItemMutationStatus.ValidationFailed => Problem(detail: result.Error, statusCode: StatusCodes.Status400BadRequest),
+            _ => CreatedAtAction(nameof(GetAll), new { seriesId = result.Item!.SeriesId }, result.Item),
+        };
     }
 
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ItemDto>> Update(Guid id, [FromBody] UpdateItemDto dto)
     {
-        var item = await itemsService.UpdateAsync(id, dto);
-        return item is null ? NotFound() : Ok(item);
+        var result = await itemsService.UpdateAsync(id, dto);
+        return result.Status switch
+        {
+            ItemMutationStatus.NotFound => NotFound(),
+            ItemMutationStatus.ValidationFailed => Problem(detail: result.Error, statusCode: StatusCodes.Status400BadRequest),
+            _ => Ok(result.Item),
+        };
     }
 
     [HttpDelete("{id:guid}")]
