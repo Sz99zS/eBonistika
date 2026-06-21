@@ -42,6 +42,31 @@ function FolderIcon() {
   );
 }
 
+function LayersIcon() {
+  return (
+    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </svg>
+  );
+}
+
+function CoinsIcon() {
+  return (
+    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <ellipse cx="8" cy="6" rx="5" ry="2.5" />
+      <path d="M3 6v5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V6" />
+      <path d="M13 11c1 .6 2.6 1 4 1 2.8 0 5-1.1 5-2.5S19.8 7 17 7c-1.5 0-2.8.3-3.8.8" />
+      <path d="M13 14.5c1 .6 2.6 1 4 1 2.8 0 5-1.1 5-2.5" />
+    </svg>
+  );
+}
+
+const CATALOG_LINKS = [
+  { href: "/catalog/series", label: "Series", Icon: LayersIcon },
+  { href: "/catalog/nominals", label: "Nominals", Icon: CoinsIcon },
+] as const;
+
 export function Sidebar({ collections }: { collections: Collection[] }) {
   const { sidebarOpen, setSidebarOpen } = useAppContext();
   const pathname = usePathname();
@@ -90,6 +115,31 @@ export function Sidebar({ collections }: { collections: Collection[] }) {
           <HomeIcon />
           Home
         </Link>
+
+        <div className="mt-6 px-3 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+          Catalog
+        </div>
+
+        <ul className="mt-2 space-y-0.5">
+          {CATALOG_LINKS.map(({ href, label, Icon }) => {
+            const active = pathname?.startsWith(href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className={`flex items-center gap-2 truncate rounded-md px-3 py-2 text-sm transition ${
+                    active
+                      ? "bg-white/15 text-white"
+                      : "text-indigo-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon />
+                  <span className="truncate">{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
         <div className="mt-6 px-3 text-xs font-semibold uppercase tracking-wider text-indigo-300">
           My collections
