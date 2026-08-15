@@ -9,8 +9,8 @@ namespace EBonistika.API.Controllers;
 public class SeriesController(SeriesService seriesService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<SeriesDto>>> GetAll([FromQuery] Guid? collectionId) =>
-        Ok(await seriesService.GetAllAsync(collectionId));
+    public async Task<ActionResult<List<SeriesDto>>> GetAll([FromQuery] Guid? countryId) =>
+        Ok(await seriesService.GetAllAsync(countryId));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<SeriesDto>> GetById(Guid id)
@@ -36,7 +36,12 @@ public class SeriesController(SeriesService seriesService) : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var deleted = await seriesService.DeleteAsync(id);
-        return deleted ? NoContent() : NotFound();
+        var status = await seriesService.DeleteAsync(id);
+        return status switch
+        {
+            DeleteStatus.NotFound => NotFound(),
+            DeleteStatus.InUse => Problem(detail: "У серии есть выпуски в каталоге.", statusCode: StatusCodes.Status409Conflict),
+            _ => NoContent(),
+        };
     }
 }

@@ -6,5 +6,5 @@ public class Collection
     public string Name { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; }
 
-    public ICollection<Series> Series { get; set; } = [];
+    public ICollection<Item> Items { get; set; } = [];
 }

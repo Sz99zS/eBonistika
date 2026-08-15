@@ -5,147 +5,99 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EBonistika.API.Services;
 
-public enum ItemMutationStatus { Success, NotFound, ValidationFailed }
-
-/// <summary>Результат мутации предмета: 200/201, 404 или 400 с сообщением.</summary>
-public record ItemMutationResult(ItemMutationStatus Status, ItemDto? Item = null, string? Error = null)
-{
-    public static ItemMutationResult Ok(ItemDto item) => new(ItemMutationStatus.Success, item);
-    public static ItemMutationResult NotFound() => new(ItemMutationStatus.NotFound);
-    public static ItemMutationResult Invalid(string error) => new(ItemMutationStatus.ValidationFailed, Error: error);
-}
-
 public class ItemsService(AppDbContext db)
 {
-    /// <summary>
-    /// Серверная валидация полей предмета. Границы серии берутся из БД (а не из payload),
-    /// поэтому проверка надёжнее клиентской. Возвращает текст ошибки или null, если всё ок.
-    /// </summary>
-    private static string? ValidateItem(CreateItemDto dto, Series series) =>
-        ValidateItem(dto.Nominal, dto.Currency, dto.Country, dto.Count, dto.Year, series);
+    private static IQueryable<ItemDto> Project(IQueryable<Item> query) =>
+        query.Select(i => new ItemDto(
+            i.Id,
+            i.CollectionId,
+            new EditionDto(
+                i.Edition.Id,
+                i.Edition.SeriesId,
+                i.Edition.Series.Name,
+                i.Edition.Series.CountryId,
+                i.Edition.Series.Country.Name,
+                i.Edition.Value,
+                i.Edition.Currency,
+                i.Edition.YearPrinted,
+                i.Edition.ObverseUrl,
+                i.Edition.ReverseUrl,
+                i.Edition.Items.Count),
+            i.Condition,
+            i.IsOwned,
+            i.PurchaseDate,
+            i.PurchasePrice,
+            i.PurchaseCurrency,
+            i.Comment));
 
-    private static string? ValidateItem(UpdateItemDto dto, Series series) =>
-        ValidateItem(dto.Nominal, dto.Currency, dto.Country, dto.Count, dto.Year, series);
-
-    private static string? ValidateItem(string nominal, string currency, string country, int count, int year, Series series)
-    {
-        if (string.IsNullOrWhiteSpace(nominal)) return "Номинал обязателен.";
-        if (string.IsNullOrWhiteSpace(currency)) return "Валюта обязательна.";
-        if (string.IsNullOrWhiteSpace(country)) return "Страна обязательна.";
-        if (count < 1) return "Количество должно быть не меньше 1.";
-
-        // Год опционален (0 = не указан). Если указан и у серии известен диапазон —
-        // он не должен выходить за рамки серии.
-        if (year != 0 && series.YearFrom > 0 && series.YearTo > 0 && (year < series.YearFrom || year > series.YearTo))
-            return $"Год выпуска должен быть в пределах серии: {series.YearFrom}–{series.YearTo}.";
-
-        return null;
-    }
-
-    public async Task<List<ItemDto>> GetAllAsync(Guid? seriesId)
+    // seriesId — вычленяем предметы коллекции по серии через Edition, у Item нет прямого FK на Series.
+    public async Task<List<ItemDto>> GetAllAsync(Guid? collectionId, Guid? seriesId)
     {
         var query = db.Items.AsQueryable();
 
-        if (seriesId.HasValue)
-            query = query.Where(i => i.SeriesId == seriesId.Value);
+        if (collectionId.HasValue)
+            query = query.Where(i => i.CollectionId == collectionId.Value);
 
-        return await query
-            .Select(i => new ItemDto(
-                i.Id,
-                i.CollectionId,
-                i.SeriesId,
-                i.Kind,
-                i.Nominal,
-                i.Currency,
-                i.Country,
-                i.Year,
-                i.Condition,
-                i.Count,
-                i.YearFrom,
-                i.YearTo,
-                i.PurchasePrice,
-                i.PurchaseCurrency,
-                i.PurchaseDate,
-                i.Notes,
-                i.IsOwned,
-                i.ObverseUrl,
-                i.ReverseUrl))
-            .ToListAsync();
+        if (seriesId.HasValue)
+            query = query.Where(i => i.Edition.SeriesId == seriesId.Value);
+
+        return await Project(query).ToListAsync();
     }
 
-    public async Task<ItemMutationResult> CreateAsync(CreateItemDto dto)
-    {
-        var series = await db.Series.FindAsync(dto.SeriesId);
-        if (series is null) return ItemMutationResult.NotFound();
+    /// <summary>Список серий, реально представленных предметами данной коллекции (для дрилл-дауна в UI).</summary>
+    public async Task<List<SeriesDto>> GetSeriesInCollectionAsync(Guid collectionId) =>
+        await db.Series
+            .Where(s => s.Editions.Any(e => e.Items.Any(i => i.CollectionId == collectionId)))
+            .Select(s => new SeriesDto(
+                s.Id,
+                s.CountryId,
+                s.Country.Name,
+                s.Name,
+                s.Kind,
+                s.YearFrom,
+                s.YearTo,
+                s.Editions.Count))
+            .ToListAsync();
 
-        var error = ValidateItem(dto, series);
-        if (error is not null) return ItemMutationResult.Invalid(error);
+    public async Task<ItemDto?> GetByIdAsync(Guid id) =>
+        await Project(db.Items.Where(i => i.Id == id)).FirstOrDefaultAsync();
+
+    public async Task<ItemDto?> CreateAsync(CreateItemDto dto)
+    {
+        if (!await db.Collections.AnyAsync(c => c.Id == dto.CollectionId)) return null;
+        if (!await db.Editions.AnyAsync(e => e.Id == dto.EditionId)) return null;
 
         var item = new Item
         {
             Id = Guid.NewGuid(),
-            CollectionId = series.CollectionId,
-            SeriesId = dto.SeriesId,
-            Kind = dto.Kind,
-            Nominal = dto.Nominal,
-            Currency = dto.Currency,
-            Country = dto.Country,
-            Year = dto.Year,
+            CollectionId = dto.CollectionId,
+            EditionId = dto.EditionId,
             Condition = dto.Condition,
-            Count = dto.Count,
-            // Границы серии — это данные серии, не предмета: берём из БД, payload не доверяем.
-            YearFrom = series.YearFrom,
-            YearTo = series.YearTo,
+            IsOwned = dto.IsOwned,
+            PurchaseDate = dto.PurchaseDate,
             PurchasePrice = dto.PurchasePrice,
             PurchaseCurrency = dto.PurchaseCurrency,
-            PurchaseDate = dto.PurchaseDate,
-            Notes = dto.Notes,
-            IsOwned = dto.IsOwned,
-            ObverseUrl = dto.ObverseUrl,
-            ReverseUrl = dto.ReverseUrl
+            Comment = dto.Comment
         };
         db.Items.Add(item);
         await db.SaveChangesAsync();
-        return ItemMutationResult.Ok(ToDto(item));
+        return await GetByIdAsync(item.Id);
     }
 
-    public async Task<ItemMutationResult> UpdateAsync(Guid id, UpdateItemDto dto)
+    public async Task<ItemDto?> UpdateAsync(Guid id, UpdateItemDto dto)
     {
         var item = await db.Items.FindAsync(id);
-        if (item is null) return ItemMutationResult.NotFound();
+        if (item is null) return null;
 
-        var series = await db.Series.FindAsync(item.SeriesId);
-        if (series is null) return ItemMutationResult.NotFound();
-
-        var error = ValidateItem(dto, series);
-        if (error is not null) return ItemMutationResult.Invalid(error);
-
-        item.Kind = dto.Kind;
-        item.Nominal = dto.Nominal;
-        item.Currency = dto.Currency;
-        item.Country = dto.Country;
-        item.Year = dto.Year;
         item.Condition = dto.Condition;
-        item.Count = dto.Count;
-        // Границы серии менять из карточки предмета нельзя — синхронизируем из БД.
-        item.YearFrom = series.YearFrom;
-        item.YearTo = series.YearTo;
+        item.IsOwned = dto.IsOwned;
+        item.PurchaseDate = dto.PurchaseDate;
         item.PurchasePrice = dto.PurchasePrice;
         item.PurchaseCurrency = dto.PurchaseCurrency;
-        item.PurchaseDate = dto.PurchaseDate;
-        item.Notes = dto.Notes;
-        item.IsOwned = dto.IsOwned;
-        item.ObverseUrl = dto.ObverseUrl;
-        item.ReverseUrl = dto.ReverseUrl;
+        item.Comment = dto.Comment;
         await db.SaveChangesAsync();
-        return ItemMutationResult.Ok(ToDto(item));
+        return await GetByIdAsync(item.Id);
     }
-
-    private static ItemDto ToDto(Item item) => new(
-        item.Id, item.CollectionId, item.SeriesId, item.Kind, item.Nominal, item.Currency,
-        item.Country, item.Year, item.Condition, item.Count, item.YearFrom, item.YearTo,
-        item.PurchasePrice, item.PurchaseCurrency, item.PurchaseDate, item.Notes, item.IsOwned,
-        item.ObverseUrl, item.ReverseUrl);
 
     public async Task<bool> DeleteAsync(Guid id)
     {

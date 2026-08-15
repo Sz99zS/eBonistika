@@ -7,74 +7,71 @@ namespace EBonistika.API.Services;
 
 public class SeriesService(AppDbContext db)
 {
-    public async Task<List<SeriesDto>> GetAllAsync(Guid? collectionId)
+    private static IQueryable<SeriesDto> Project(IQueryable<Series> query) =>
+        query.Select(s => new SeriesDto(
+            s.Id,
+            s.CountryId,
+            s.Country.Name,
+            s.Name,
+            s.Kind,
+            s.YearFrom,
+            s.YearTo,
+            s.Editions.Count));
+
+    public async Task<List<SeriesDto>> GetAllAsync(Guid? countryId)
     {
         var query = db.Series.AsQueryable();
 
-        if (collectionId.HasValue)
-            query = query.Where(s => s.CollectionId == collectionId.Value);
+        if (countryId.HasValue)
+            query = query.Where(s => s.CountryId == countryId.Value);
 
-        return await query
-            .Select(s => new SeriesDto(
-                s.Id,
-                s.CollectionId,
-                s.Name,
-                s.YearFrom,
-                s.YearTo,
-                s.CreatedAt,
-                s.Items.Count))
-            .ToListAsync();
+        return await Project(query).ToListAsync();
     }
 
     public async Task<SeriesDto?> GetByIdAsync(Guid id) =>
-        await db.Series
-            .Where(s => s.Id == id)
-            .Select(s => new SeriesDto(
-                s.Id,
-                s.CollectionId,
-                s.Name,
-                s.YearFrom,
-                s.YearTo,
-                s.CreatedAt,
-                s.Items.Count))
-            .FirstOrDefaultAsync();
+        await Project(db.Series.Where(s => s.Id == id)).FirstOrDefaultAsync();
 
     public async Task<SeriesDto?> CreateAsync(CreateSeriesDto dto)
     {
-        if (!await db.Collections.AnyAsync(c => c.Id == dto.CollectionId))
+        if (!await db.Countries.AnyAsync(c => c.Id == dto.CountryId))
             return null;
 
         var series = new Series
         {
             Id = Guid.NewGuid(),
-            CollectionId = dto.CollectionId,
+            CountryId = dto.CountryId,
             Name = dto.Name,
+            Kind = dto.Kind,
             YearFrom = dto.YearFrom,
-            YearTo = dto.YearTo,
-            CreatedAt = DateTimeOffset.UtcNow
+            YearTo = dto.YearTo
         };
         db.Series.Add(series);
         await db.SaveChangesAsync();
-        return new SeriesDto(series.Id, series.CollectionId, series.Name, series.YearFrom, series.YearTo, series.CreatedAt, 0);
+        return await GetByIdAsync(series.Id);
     }
 
     public async Task<SeriesDto?> UpdateAsync(Guid id, UpdateSeriesDto dto)
     {
-        var series = await db.Series.Include(s => s.Items).FirstOrDefaultAsync(s => s.Id == id);
+        var series = await db.Series.FindAsync(id);
         if (series is null) return null;
         series.Name = dto.Name;
+        series.Kind = dto.Kind;
         series.YearFrom = dto.YearFrom;
         series.YearTo = dto.YearTo;
         await db.SaveChangesAsync();
-        return new SeriesDto(series.Id, series.CollectionId, series.Name, series.YearFrom, series.YearTo, series.CreatedAt, series.Items.Count);
+        return await GetByIdAsync(series.Id);
     }
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<DeleteStatus> DeleteAsync(Guid id)
     {
         var series = await db.Series.FindAsync(id);
-        if (series is null) return false;
+        if (series is null) return DeleteStatus.NotFound;
+
+        if (await db.Editions.AnyAsync(e => e.SeriesId == id))
+            return DeleteStatus.InUse;
+
         db.Series.Remove(series);
         await db.SaveChangesAsync();
-        return true;
+        return DeleteStatus.Deleted;
     }
 }

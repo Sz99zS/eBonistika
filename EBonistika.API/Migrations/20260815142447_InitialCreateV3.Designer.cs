@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace EBonistika.API.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260529234111_AddCreatedAtAndIsOwned")]
-    partial class AddCreatedAtAndIsOwned
+    [Migration("20260815142447_InitialCreateV3")]
+    partial class InitialCreateV3
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -63,6 +63,249 @@ namespace EBonistika.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EBonistika.API.Entities.Country", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Countries");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("c1000001-0000-0000-0000-000000000000"),
+                            Name = "Российская Империя"
+                        },
+                        new
+                        {
+                            Id = new Guid("c2000001-0000-0000-0000-000000000000"),
+                            Name = "СССР"
+                        },
+                        new
+                        {
+                            Id = new Guid("c3000001-0000-0000-0000-000000000000"),
+                            Name = "Россия"
+                        });
+                });
+
+            modelBuilder.Entity("EBonistika.API.Entities.Edition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ObverseUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReverseUrl")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SeriesId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("YearPrinted")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeriesId");
+
+                    b.ToTable("Editions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("e1000001-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1797
+                        },
+                        new
+                        {
+                            Id = new Guid("e1000002-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
+                            Value = "5",
+                            YearPrinted = 1799
+                        },
+                        new
+                        {
+                            Id = new Guid("e1000003-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
+                            Value = "10",
+                            YearPrinted = 1801
+                        },
+                        new
+                        {
+                            Id = new Guid("e1000004-0000-0000-0000-000000000000"),
+                            Currency = "Копейка",
+                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
+                            Value = "10",
+                            YearPrinted = 1895
+                        },
+                        new
+                        {
+                            Id = new Guid("e1000005-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1901
+                        },
+                        new
+                        {
+                            Id = new Guid("e1000006-0000-0000-0000-000000000000"),
+                            Currency = "Копейка",
+                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
+                            Value = "50",
+                            YearPrinted = 1913
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000001-0000-0000-0000-000000000000"),
+                            Currency = "Копейка",
+                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1924
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000002-0000-0000-0000-000000000000"),
+                            Currency = "Копейки",
+                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
+                            Value = "3",
+                            YearPrinted = 1931
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000003-0000-0000-0000-000000000000"),
+                            Currency = "Копеек",
+                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
+                            Value = "20",
+                            YearPrinted = 1943
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000004-0000-0000-0000-000000000000"),
+                            Currency = "Копеек",
+                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
+                            Value = "50",
+                            YearPrinted = 1925
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000005-0000-0000-0000-000000000000"),
+                            Currency = "Копейка",
+                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1961
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000006-0000-0000-0000-000000000000"),
+                            Currency = "Копеек",
+                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
+                            Value = "10",
+                            YearPrinted = 1974
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000007-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1988
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000008-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1965
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000009-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1970
+                        },
+                        new
+                        {
+                            Id = new Guid("e2000010-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1980
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000001-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1992
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000002-0000-0000-0000-000000000000"),
+                            Currency = "Рублей",
+                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
+                            Value = "50",
+                            YearPrinted = 1993
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000003-0000-0000-0000-000000000000"),
+                            Currency = "Рублей",
+                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
+                            Value = "500",
+                            YearPrinted = 1995
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000004-0000-0000-0000-000000000000"),
+                            Currency = "Рубль",
+                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
+                            Value = "1",
+                            YearPrinted = 1998
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000005-0000-0000-0000-000000000000"),
+                            Currency = "Рубля",
+                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
+                            Value = "2",
+                            YearPrinted = 2001
+                        },
+                        new
+                        {
+                            Id = new Guid("e3000006-0000-0000-0000-000000000000"),
+                            Currency = "Рублей",
+                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
+                            Value = "10",
+                            YearPrinted = 2009
+                        });
+                });
+
             modelBuilder.Entity("EBonistika.API.Entities.Item", b =>
                 {
                     b.Property<Guid>("Id")
@@ -72,38 +315,18 @@ namespace EBonistika.API.Migrations
                     b.Property<Guid>("CollectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
                     b.Property<string>("Condition")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Count")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Country")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid>("EditionId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsOwned")
                         .HasColumnType("boolean");
-
-                    b.Property<string>("Kind")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Nominal")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("ObverseUrl")
-                        .HasColumnType("text");
 
                     b.Property<string>("PurchaseCurrency")
                         .HasColumnType("text");
@@ -114,26 +337,11 @@ namespace EBonistika.API.Migrations
                     b.Property<decimal?>("PurchasePrice")
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("ReverseUrl")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SeriesId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("YearFrom")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("YearTo")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CollectionId");
 
-                    b.HasIndex("SeriesId");
+                    b.HasIndex("EditionId");
 
                     b.ToTable("Items");
 
@@ -142,441 +350,255 @@ namespace EBonistika.API.Migrations
                         {
                             Id = new Guid("b1000001-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
+                            Comment = "Куплена на аукционе, оригинальная патина, без следов чистки.",
                             Condition = "XF",
-                            Count = 1,
-                            Country = "Российская Империя",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Куплена на аукционе, оригинальная патина, без следов чистки.",
+                            EditionId = new Guid("e1000001-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 3, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 8500m,
-                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
-                            Year = 1797,
-                            YearFrom = 1796,
-                            YearTo = 1801
+                            PurchasePrice = 8500m
                         },
                         new
                         {
                             Id = new Guid("b1000002-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
                             Condition = "VF",
-                            Count = 1,
-                            Country = "Российская Империя",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "5",
-                            Notes = "",
+                            EditionId = new Guid("e1000002-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 5, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 12000m,
-                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
-                            Year = 1799,
-                            YearFrom = 1796,
-                            YearTo = 1801
+                            PurchasePrice = 12000m
                         },
                         new
                         {
                             Id = new Guid("b1000003-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
+                            Comment = "Редкий год чеканки.",
                             Condition = "AU",
-                            Count = 1,
-                            Country = "Российская Империя",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "10",
-                            Notes = "Редкий год чеканки.",
+                            EditionId = new Guid("e1000003-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 9, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 45000m,
-                            SeriesId = new Guid("aaa10001-0000-0000-0000-000000000000"),
-                            Year = 1801,
-                            YearFrom = 1796,
-                            YearTo = 1801
+                            PurchasePrice = 45000m
                         },
                         new
                         {
                             Id = new Guid("b1000004-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
                             Condition = "VF",
-                            Count = 2,
-                            Country = "Российская Империя",
-                            Currency = "Копейка",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "10",
-                            Notes = "",
+                            EditionId = new Guid("e1000004-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2024, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 2200m,
-                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
-                            Year = 1895,
-                            YearFrom = 1894,
-                            YearTo = 1917
+                            PurchasePrice = 2200m
                         },
                         new
                         {
                             Id = new Guid("b1000005-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
+                            Comment = "Хранится в холдере PCGS.",
                             Condition = "XF",
-                            Count = 1,
-                            Country = "Российская Империя",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Хранится в холдере PCGS.",
+                            EditionId = new Guid("e1000005-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 9800m,
-                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
-                            Year = 1901,
-                            YearFrom = 1894,
-                            YearTo = 1917
+                            PurchasePrice = 9800m
                         },
                         new
                         {
                             Id = new Guid("b1000006-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
+                            Comment = "300-летие дома Романовых.",
                             Condition = "UNC",
-                            Count = 1,
-                            Country = "Российская Империя",
-                            Currency = "Копейка",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "50",
-                            Notes = "300-летие дома Романовых.",
+                            EditionId = new Guid("e1000006-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 7, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 15000m,
-                            SeriesId = new Guid("aaa10002-0000-0000-0000-000000000000"),
-                            Year = 1913,
-                            YearFrom = 1894,
-                            YearTo = 1917
+                            PurchasePrice = 15000m
                         },
                         new
                         {
                             Id = new Guid("b2000001-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "Куплена на аукционе, оригинальная патина, без следов чистки. Хранится в холдере PCGS.",
                             Condition = "VF",
-                            Count = 3,
-                            Country = "СССР",
-                            Currency = "Копейка",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Куплена на аукционе, оригинальная патина, без следов чистки. Хранится в холдере PCGS.",
+                            EditionId = new Guid("e2000001-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 350m,
-                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
-                            Year = 1924,
-                            YearFrom = 1921,
-                            YearTo = 1957
+                            PurchasePrice = 350m
                         },
                         new
                         {
                             Id = new Guid("b2000002-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
                             Condition = "XF",
-                            Count = 1,
-                            Country = "СССР",
-                            Currency = "Копейки",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "3",
-                            Notes = "",
+                            EditionId = new Guid("e2000002-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 4, 18, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 700m,
-                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
-                            Year = 1931,
-                            YearFrom = 1921,
-                            YearTo = 1957
+                            PurchasePrice = 700m
                         },
                         new
                         {
                             Id = new Guid("b2000003-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "Военная чеканка.",
                             Condition = "AU",
-                            Count = 2,
-                            Country = "СССР",
-                            Currency = "Копеек",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "20",
-                            Notes = "Военная чеканка.",
+                            EditionId = new Guid("e2000003-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 1200m,
-                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
-                            Year = 1943,
-                            YearFrom = 1921,
-                            YearTo = 1957
+                            PurchasePrice = 1200m
                         },
                         new
                         {
                             Id = new Guid("b2000004-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
                             Condition = "VG",
-                            Count = 1,
-                            Country = "СССР",
-                            Currency = "Копеек",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "50",
-                            Notes = "",
+                            EditionId = new Guid("e2000004-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 8, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 2500m,
-                            SeriesId = new Guid("aaa20001-0000-0000-0000-000000000000"),
-                            Year = 1925,
-                            YearFrom = 1921,
-                            YearTo = 1957
+                            PurchasePrice = 2500m
                         },
                         new
                         {
                             Id = new Guid("b2000005-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
                             Condition = "UNC",
-                            Count = 5,
-                            Country = "СССР",
-                            Currency = "Копейка",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "",
+                            EditionId = new Guid("e2000005-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 1, 8, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 120m,
-                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
-                            Year = 1961,
-                            YearFrom = 1961,
-                            YearTo = 1991
+                            PurchasePrice = 120m
                         },
                         new
                         {
                             Id = new Guid("b2000006-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
                             Condition = "XF",
-                            Count = 2,
-                            Country = "СССР",
-                            Currency = "Копеек",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "10",
-                            Notes = "",
+                            EditionId = new Guid("e2000006-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 3, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 180m,
-                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
-                            Year = 1974,
-                            YearFrom = 1961,
-                            YearTo = 1991
+                            PurchasePrice = 180m
                         },
                         new
                         {
                             Id = new Guid("b2000007-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "Последние годы СССР.",
                             Condition = "AU",
-                            Count = 1,
-                            Country = "СССР",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Последние годы СССР.",
+                            EditionId = new Guid("e2000007-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 5, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 340m,
-                            SeriesId = new Guid("aaa20002-0000-0000-0000-000000000000"),
-                            Year = 1988,
-                            YearFrom = 1961,
-                            YearTo = 1991
+                            PurchasePrice = 340m
                         },
                         new
                         {
                             Id = new Guid("b2000008-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "20 лет Победы.",
                             Condition = "XF",
-                            Count = 1,
-                            Country = "СССР",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "20 лет Победы.",
+                            EditionId = new Guid("e2000008-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2024, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 1800m,
-                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
-                            Year = 1965,
-                            YearFrom = 1965,
-                            YearTo = 1991
+                            PurchasePrice = 1800m
                         },
                         new
                         {
                             Id = new Guid("b2000009-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "100 лет со дня рождения Ленина.",
                             Condition = "AU",
-                            Count = 1,
-                            Country = "СССР",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "100 лет со дня рождения Ленина.",
+                            EditionId = new Guid("e2000009-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 2400m,
-                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
-                            Year = 1970,
-                            YearFrom = 1965,
-                            YearTo = 1991
+                            PurchasePrice = 2400m
                         },
                         new
                         {
                             Id = new Guid("b2000010-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
+                            Comment = "Олимпийские игры Москва-1980.",
                             Condition = "UNC",
-                            Count = 2,
-                            Country = "СССР",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Олимпийские игры Москва-1980.",
+                            EditionId = new Guid("e2000010-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 3200m,
-                            SeriesId = new Guid("aaa20003-0000-0000-0000-000000000000"),
-                            Year = 1980,
-                            YearFrom = 1965,
-                            YearTo = 1991
+                            PurchasePrice = 3200m
                         },
                         new
                         {
                             Id = new Guid("b3000001-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
                             Condition = "VF",
-                            Count = 3,
-                            Country = "Россия",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "",
+                            EditionId = new Guid("e3000001-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 95m,
-                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
-                            Year = 1992,
-                            YearFrom = 1992,
-                            YearTo = 1998
+                            PurchasePrice = 95m
                         },
                         new
                         {
                             Id = new Guid("b3000002-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
                             Condition = "XF",
-                            Count = 1,
-                            Country = "Россия",
-                            Currency = "Рублей",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "50",
-                            Notes = "",
+                            EditionId = new Guid("e3000002-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 3, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 200m,
-                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
-                            Year = 1993,
-                            YearFrom = 1992,
-                            YearTo = 1998
+                            PurchasePrice = 200m
                         },
                         new
                         {
                             Id = new Guid("b3000003-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
+                            Comment = "Деноминация на подходе.",
                             Condition = "AU",
-                            Count = 1,
-                            Country = "Россия",
-                            Currency = "Рублей",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "500",
-                            Notes = "Деноминация на подходе.",
+                            EditionId = new Guid("e3000003-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 7, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 650m,
-                            SeriesId = new Guid("aaa30001-0000-0000-0000-000000000000"),
-                            Year = 1995,
-                            YearFrom = 1992,
-                            YearTo = 1998
+                            PurchasePrice = 650m
                         },
                         new
                         {
                             Id = new Guid("b3000004-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
+                            Comment = "Первый год после деноминации.",
                             Condition = "UNC",
-                            Count = 5,
-                            Country = "Россия",
-                            Currency = "Рубль",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "1",
-                            Notes = "Первый год после деноминации.",
+                            EditionId = new Guid("e3000004-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 2, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 60m,
-                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
-                            Year = 1998,
-                            YearFrom = 1998,
-                            YearTo = 2014
+                            PurchasePrice = 60m
                         },
                         new
                         {
                             Id = new Guid("b3000005-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
                             Condition = "AU",
-                            Count = 2,
-                            Country = "Россия",
-                            Currency = "Рубля",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "2",
-                            Notes = "",
+                            EditionId = new Guid("e3000005-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 4, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 80m,
-                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
-                            Year = 2001,
-                            YearFrom = 1998,
-                            YearTo = 2014
+                            PurchasePrice = 80m
                         },
                         new
                         {
                             Id = new Guid("b3000006-0000-0000-0000-000000000000"),
                             CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
                             Condition = "XF",
-                            Count = 3,
-                            Country = "Россия",
-                            Currency = "Рублей",
-                            IsOwned = false,
-                            Kind = "coin",
-                            Nominal = "10",
-                            Notes = "",
+                            EditionId = new Guid("e3000006-0000-0000-0000-000000000000"),
+                            IsOwned = true,
                             PurchaseCurrency = "RUB",
                             PurchaseDate = new DateTimeOffset(new DateTime(2025, 8, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            PurchasePrice = 120m,
-                            SeriesId = new Guid("aaa30002-0000-0000-0000-000000000000"),
-                            Year = 2009,
-                            YearFrom = 1998,
-                            YearTo = 2014
+                            PurchasePrice = 120m
                         });
                 });
 
@@ -586,11 +608,12 @@ namespace EBonistika.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CollectionId")
+                    b.Property<Guid>("CountryId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -604,7 +627,7 @@ namespace EBonistika.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CollectionId");
+                    b.HasIndex("CountryId");
 
                     b.ToTable("Series");
 
@@ -612,8 +635,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa10001-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 12, 1, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c1000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "Павел I",
                             YearFrom = 1796,
                             YearTo = 1801
@@ -621,8 +644,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa10002-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("11111111-0000-0000-0000-000000000001"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 30, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c1000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "Николай II",
                             YearFrom = 1894,
                             YearTo = 1917
@@ -630,8 +653,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa20001-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 2, 4, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c2000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "Ранние советские монеты",
                             YearFrom = 1921,
                             YearTo = 1957
@@ -639,8 +662,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa20002-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 3, 12, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c2000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "После реформы 1961",
                             YearFrom = 1961,
                             YearTo = 1991
@@ -648,8 +671,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa20003-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("22222222-0000-0000-0000-000000000002"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 4, 21, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c2000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "Юбилейные рубли",
                             YearFrom = 1965,
                             YearTo = 1991
@@ -657,8 +680,8 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa30001-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 1, 8, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c3000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "Ельцинская эпоха",
                             YearFrom = 1992,
                             YearTo = 1998
@@ -666,52 +689,73 @@ namespace EBonistika.API.Migrations
                         new
                         {
                             Id = new Guid("aaa30002-0000-0000-0000-000000000000"),
-                            CollectionId = new Guid("33333333-0000-0000-0000-000000000003"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2026, 2, 19, 10, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            CountryId = new Guid("c3000001-0000-0000-0000-000000000000"),
+                            Kind = "coin",
                             Name = "После деноминации",
                             YearFrom = 1998,
                             YearTo = 2014
                         });
                 });
 
-            modelBuilder.Entity("EBonistika.API.Entities.Item", b =>
+            modelBuilder.Entity("EBonistika.API.Entities.Edition", b =>
                 {
-                    b.HasOne("EBonistika.API.Entities.Collection", "Collection")
-                        .WithMany()
-                        .HasForeignKey("CollectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("EBonistika.API.Entities.Series", "Series")
-                        .WithMany("Items")
+                        .WithMany("Editions")
                         .HasForeignKey("SeriesId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Collection");
 
                     b.Navigation("Series");
                 });
 
-            modelBuilder.Entity("EBonistika.API.Entities.Series", b =>
+            modelBuilder.Entity("EBonistika.API.Entities.Item", b =>
                 {
                     b.HasOne("EBonistika.API.Entities.Collection", "Collection")
-                        .WithMany("Series")
+                        .WithMany("Items")
                         .HasForeignKey("CollectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EBonistika.API.Entities.Edition", "Edition")
+                        .WithMany("Items")
+                        .HasForeignKey("EditionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Collection");
+
+                    b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("EBonistika.API.Entities.Series", b =>
+                {
+                    b.HasOne("EBonistika.API.Entities.Country", "Country")
+                        .WithMany("Series")
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Country");
                 });
 
             modelBuilder.Entity("EBonistika.API.Entities.Collection", b =>
                 {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("EBonistika.API.Entities.Country", b =>
+                {
                     b.Navigation("Series");
+                });
+
+            modelBuilder.Entity("EBonistika.API.Entities.Edition", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("EBonistika.API.Entities.Series", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("Editions");
                 });
 #pragma warning restore 612, 618
         }

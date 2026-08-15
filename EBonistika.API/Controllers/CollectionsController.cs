@@ -6,11 +6,20 @@ namespace EBonistika.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CollectionsController(CollectionsService collectionsService) : ControllerBase
+public class CollectionsController(CollectionsService collectionsService, ItemsService itemsService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<CollectionDto>>> GetAll() =>
         Ok(await collectionsService.GetAllAsync());
+
+    // Серии, реально представленные предметами этой коллекции — для дрилл-дауна
+    // "Коллекция → Серии → Предметы" на фронте (Series — общий каталог, не хранит CollectionId).
+    [HttpGet("{id:guid}/series")]
+    public async Task<ActionResult<List<SeriesDto>>> GetSeries(Guid id)
+    {
+        if (await collectionsService.GetByIdAsync(id) is null) return NotFound();
+        return Ok(await itemsService.GetSeriesInCollectionAsync(id));
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CollectionDto>> GetById(Guid id)

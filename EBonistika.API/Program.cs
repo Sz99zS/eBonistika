@@ -18,7 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddScoped<CollectionsService>();
+builder.Services.AddScoped<CountriesService>();
 builder.Services.AddScoped<SeriesService>();
+builder.Services.AddScoped<EditionsService>();
 builder.Services.AddScoped<ItemsService>();
 
 builder.Services.AddControllers();

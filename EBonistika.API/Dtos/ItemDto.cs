@@ -3,58 +3,31 @@ namespace EBonistika.API.Dtos;
 public record ItemDto(
     Guid Id,
     Guid CollectionId,
-    Guid SeriesId,
-    string Kind,
-    string Nominal,
-    string Currency,
-    string Country,
-    int Year,
+    EditionDto Edition,
     string Condition,
-    int Count,
-    int YearFrom,
-    int YearTo,
+    bool IsOwned,
+    DateTimeOffset? PurchaseDate,
     decimal? PurchasePrice,
     string? PurchaseCurrency,
-    DateTimeOffset? PurchaseDate,
-    string Notes,
-    bool IsOwned,
-    string? ObverseUrl,
-    string? ReverseUrl
+    string? Comment
     );
 
+// Item принадлежит коллекции напрямую — CollectionId шлётся в теле, не выводится из Edition
+// (Edition — общий каталог, не привязан к коллекции).
 public record CreateItemDto(
-    Guid SeriesId,
-    string Kind,
-    string Nominal,
-    string Currency,
-    string Country,
-    int Year,
+    Guid CollectionId,
+    Guid EditionId,
     string Condition,
-    int Count,
-    int YearFrom,
-    int YearTo,
+    bool IsOwned,
+    DateTimeOffset? PurchaseDate,
     decimal? PurchasePrice,
     string? PurchaseCurrency,
-    DateTimeOffset? PurchaseDate,
-    string Notes,
-    bool IsOwned,
-    string? ObverseUrl,
-    string? ReverseUrl);
+    string? Comment);
 
-public record UpdateItemDto(
-    string Kind,
-    string Nominal,
-    string Currency,
-    string Country,
-    int Year,
+public record UpdateItemDto( // CollectionId / EditionId менять нельзя
     string Condition,
-    int Count,
-    int YearFrom,
-    int YearTo,
+    bool IsOwned,
+    DateTimeOffset? PurchaseDate,
     decimal? PurchasePrice,
     string? PurchaseCurrency,
-    DateTimeOffset? PurchaseDate,
-    string Notes,
-    bool IsOwned,
-    string? ObverseUrl,
-    string? ReverseUrl);
+    string? Comment);
