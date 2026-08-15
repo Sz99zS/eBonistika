@@ -1,9 +1,12 @@
+export type SeriesKind = "coin" | "banknote";
+
 export interface Series {
   id: string;
-  collectionId: string;
+  countryId: string;
+  countryName: string;
   name: string;
+  kind: SeriesKind;
   yearFrom: number;
   yearTo: number;
-  createdAt: string;
-  itemCount: number;
+  editionCount: number;
 }

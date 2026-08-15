@@ -7,10 +7,10 @@ import { DeleteSeriesModal } from "@/components/series/DeleteSeriesModal";
 import { SeriesFormModal } from "@/components/series/SeriesFormModal";
 import type { Series } from "@/types";
 
-type SortMode = "createdDesc" | "yearAsc" | "yearDesc";
+type SortMode = "nameAsc" | "yearAsc" | "yearDesc";
 
 const OPTIONS: { value: SortMode; label: string }[] = [
-  { value: "createdDesc", label: "По дате добавления" },
+  { value: "nameAsc", label: "По названию" },
   { value: "yearAsc", label: "По годам ↑" },
   { value: "yearDesc", label: "По годам ↓" },
 ];
@@ -22,7 +22,7 @@ export function SeriesList({
   collectionId: string;
   series: Series[];
 }) {
-  const [mode, setMode] = useState<SortMode>("createdDesc");
+  const [mode, setMode] = useState<SortMode>("nameAsc");
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Series | null>(null);
   const [deleting, setDeleting] = useState<Series | null>(null);
@@ -34,9 +34,9 @@ export function SeriesList({
         return copy.sort((a, b) => a.yearFrom - b.yearFrom);
       case "yearDesc":
         return copy.sort((a, b) => b.yearFrom - a.yearFrom);
-      case "createdDesc":
+      case "nameAsc":
       default:
-        return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        return copy.sort((a, b) => a.name.localeCompare(b.name));
     }
   }, [series, mode]);
 
@@ -76,7 +76,7 @@ export function SeriesList({
 
       {series.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          В этой коллекции пока нет серий. Создайте первую кнопкой «+ Серия».
+          В этой коллекции пока нет серий. Создайте первую кнопкой «+ Серия» — затем добавьте в неё предмет.
         </p>
       ) : (
         <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -89,7 +89,7 @@ export function SeriesList({
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-slate-800">{s.name}</div>
                   <div className="mt-0.5 text-xs text-slate-500">
-                    {s.yearFrom}–{s.yearTo} · предметов: {s.itemCount}
+                    {s.countryName} · {s.yearFrom}–{s.yearTo} · выпусков в каталоге: {s.editionCount}
                   </div>
                 </div>
               </Link>
@@ -124,7 +124,7 @@ export function SeriesList({
       )}
 
       {creating && (
-        <SeriesFormModal mode="create" collectionId={collectionId} onClose={() => setCreating(false)} />
+        <SeriesFormModal mode="create" onClose={() => setCreating(false)} />
       )}
       {editing && (
         <SeriesFormModal mode="edit" series={editing} onClose={() => setEditing(null)} />
