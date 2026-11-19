@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace EBonistika.API.Dtos;
 
 // Edition отдаёт «развёрнутый» каталог — фронт показывает серию/страну без доп. запросов.
@@ -15,5 +17,5 @@ public record EditionDto(
     int ItemCount
     );
 
-public record CreateEditionDto(Guid SeriesId, string Value, string Currency, int YearPrinted, string? ObverseUrl, string? ReverseUrl);
-public record UpdateEditionDto(string Value, string Currency, int YearPrinted, string? ObverseUrl, string? ReverseUrl); // SeriesId менять нельзя
+public record CreateEditionDto(Guid SeriesId, [Required] string Value, [Required] string Currency, int YearPrinted, string? ObverseUrl, string? ReverseUrl);
+public record UpdateEditionDto([Required] string Value, [Required] string Currency, int YearPrinted, string? ObverseUrl, string? ReverseUrl); // SeriesId менять нельзя

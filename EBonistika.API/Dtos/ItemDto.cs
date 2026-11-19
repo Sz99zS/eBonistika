@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace EBonistika.API.Dtos;
 
 public record ItemDto(
@@ -17,7 +19,7 @@ public record ItemDto(
 public record CreateItemDto(
     Guid CollectionId,
     Guid EditionId,
-    string Condition,
+    [Required] string Condition,
     bool IsOwned,
     DateTimeOffset? PurchaseDate,
     decimal? PurchasePrice,
@@ -25,7 +27,7 @@ public record CreateItemDto(
     string? Comment);
 
 public record UpdateItemDto( // CollectionId / EditionId менять нельзя
-    string Condition,
+    [Required] string Condition,
     bool IsOwned,
     DateTimeOffset? PurchaseDate,
     decimal? PurchasePrice,
