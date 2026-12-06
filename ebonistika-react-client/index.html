@@ -6,7 +6,10 @@
     <title>eBonistika – React client</title>
   </head>
   <body>
+    <!-- Пустой div, в который React "вмонтирует" всё приложение (см. src/main.tsx) -->
     <div id="root"></div>
+    <!-- type="module" делает это ES-модулем, поэтому Vite обрабатывает и импорты внутри,
+         и сам .tsx (TypeScript + JSX) на лету в режиме разработки -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
