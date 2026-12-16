@@ -37,7 +37,10 @@ export function DeleteSeriesModal({
     <Modal title="Удалить серию?" onClose={onClose}>
       <p className="text-sm text-slate-600">
         Серия <span className="font-semibold text-slate-900">«{series.name}»</span> будет удалена
-        вместе со всеми входящими предметами (предметов: {series.itemCount}). Действие необратимо.
+        из каталога.{" "}
+        {series.editionCount > 0 && (
+          <>В ней есть выпуски ({series.editionCount}) — сервер отклонит удаление, пока они существуют.</>
+        )}
       </p>
       <ErrorNote message={error} />
       <div className="mt-5 flex justify-end gap-2">

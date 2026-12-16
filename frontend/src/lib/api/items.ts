@@ -1,30 +1,24 @@
 import { apiFetch, mutate, remove } from "@/lib/api-client";
-import type { Item } from "@/types";
+import type { Item, ItemCondition } from "@/types";
 
-// CollectionId фронт не шлёт — бэк выводит его из Series по seriesId (см. CRUD_CONTRACT.md, раздел 4).
 export interface CreateItemInput {
-  seriesId: string;
-  kind: Item["kind"];
-  nominal: string;
-  currency: string;
-  country: string;
-  year: number;
-  condition: Item["condition"];
-  count: number;
-  yearFrom: number;
-  yearTo: number;
+  collectionId: string;
+  editionId: string;
+  condition: ItemCondition;
+  isOwned: boolean;
+  purchaseDate: string | null;
   purchasePrice: number | null;
   purchaseCurrency: string | null;
-  purchaseDate: string | null;
-  notes: string;
-  isOwned: boolean;
+  comment: string | null;
 }
 
-// SeriesId менять нельзя.
-export type UpdateItemInput = Omit<CreateItemInput, "seriesId">;
+// CollectionId/EditionId менять нельзя.
+export type UpdateItemInput = Omit<CreateItemInput, "collectionId" | "editionId">;
 
-export async function fetchItemsBySeries(seriesId: string): Promise<Item[]> {
-  return await apiFetch<Item[]>(`/items?seriesId=${seriesId}`, { cache: "no-store" });
+export async function fetchItems(collectionId: string, seriesId?: string): Promise<Item[]> {
+  const params = new URLSearchParams({ collectionId });
+  if (seriesId) params.set("seriesId", seriesId);
+  return await apiFetch<Item[]>(`/items?${params.toString()}`, { cache: "no-store" });
 }
 
 export async function createItem(input: CreateItemInput): Promise<Item> {

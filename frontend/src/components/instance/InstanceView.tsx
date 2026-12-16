@@ -16,8 +16,8 @@ function CoinFace({ label, item }: { label: string; item: Item }) {
         {label}
       </span>
       <div className="text-center">
-        <div className="text-5xl font-bold text-slate-400">{item.nominal}</div>
-        <div className="mt-1 text-xs uppercase tracking-wider text-slate-500">{item.currency}</div>
+        <div className="text-5xl font-bold text-slate-400">{item.edition.value}</div>
+        <div className="mt-1 text-xs uppercase tracking-wider text-slate-500">{item.edition.currency}</div>
       </div>
     </div>
   );
@@ -160,20 +160,19 @@ export function InstanceView({
             )}
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold tracking-tight text-slate-900">{item.nominal}</span>
-            <span className="text-lg font-medium text-slate-600">{item.currency}</span>
+            <span className="text-4xl font-bold tracking-tight text-slate-900">{item.edition.value}</span>
+            <span className="text-lg font-medium text-slate-600">{item.edition.currency}</span>
           </div>
-          <div className="mt-1 text-sm text-slate-600">{item.country}</div>
+          <div className="mt-1 text-sm text-slate-600">{item.edition.countryName ?? "—"}</div>
         </section>
 
         {/* Main params */}
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <SectionTitle>Основные параметры</SectionTitle>
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Серия (годы)" value={`${item.yearFrom}–${item.yearTo}`} />
+            <Field label="Серия" value={item.edition.seriesName ?? "—"} />
             <Field label="Состояние" value={item.condition} />
-            <Field label="Количество" value={item.count} />
-            <Field label="Год выпуска" value={item.year} />
+            <Field label="Год выпуска" value={item.edition.yearPrinted} />
           </div>
         </section>
 
@@ -202,11 +201,11 @@ export function InstanceView({
           </div>
         </section>
 
-        {/* Notes */}
+        {/* Comment */}
         <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <SectionTitle>Заметки</SectionTitle>
+          <SectionTitle>Комментарий</SectionTitle>
           <textarea
-            defaultValue={item.notes}
+            defaultValue={item.comment ?? ""}
             rows={4}
             placeholder="Комментарий по предмету..."
             className="w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"

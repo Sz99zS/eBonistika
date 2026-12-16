@@ -15,14 +15,10 @@ export function ItemsGrid({
   collectionId,
   seriesId,
   items,
-  seriesYearFrom,
-  seriesYearTo,
 }: {
   collectionId: string;
   seriesId: string;
   items: Item[];
-  seriesYearFrom?: number;
-  seriesYearTo?: number;
 }) {
   const [filters, setFilters] = useState<FiltersState>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -30,12 +26,11 @@ export function ItemsGrid({
 
   const filtered = useMemo(() => {
     return items.filter((i) => {
-      if (filters.kind !== "all" && i.kind !== filters.kind) return false;
       if (filters.condition !== "all" && i.condition !== filters.condition) return false;
       const yFrom = filters.yearFrom ? Number.parseInt(filters.yearFrom, 10) : null;
       const yTo = filters.yearTo ? Number.parseInt(filters.yearTo, 10) : null;
-      if (yFrom !== null && Number.isFinite(yFrom) && i.year < yFrom) return false;
-      if (yTo !== null && Number.isFinite(yTo) && i.year > yTo) return false;
+      if (yFrom !== null && Number.isFinite(yFrom) && i.edition.yearPrinted < yFrom) return false;
+      if (yTo !== null && Number.isFinite(yTo) && i.edition.yearPrinted > yTo) return false;
       return true;
     });
   }, [items, filters]);
@@ -94,9 +89,8 @@ export function ItemsGrid({
       {creating && (
         <ItemFormModal
           mode="create"
-          seriesId={seriesId}
-          defaultYearFrom={seriesYearFrom}
-          defaultYearTo={seriesYearTo}
+          collectionId={collectionId}
+          defaultSeriesId={seriesId}
           onClose={() => setCreating(false)}
         />
       )}
