@@ -196,7 +196,7 @@ export function InstanceView({
             />
             <Field
               label="Дата покупки"
-              value={<span className="text-sm text-slate-600">{item.purchaseDate}</span>}
+              value={<span className="text-sm text-slate-600">{item.purchaseDate?.slice(0, 10)}</span>}
             />
           </div>
         </section>

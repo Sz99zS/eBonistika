@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { DeleteSeriesModal } from "@/components/series/DeleteSeriesModal";
+import { ItemFormModal } from "@/components/series/ItemFormModal";
 import { SeriesFormModal } from "@/components/series/SeriesFormModal";
 import type { Series } from "@/types";
 
@@ -24,6 +25,7 @@ export function SeriesList({
 }) {
   const [mode, setMode] = useState<SortMode>("nameAsc");
   const [creating, setCreating] = useState(false);
+  const [addingItem, setAddingItem] = useState(false);
   const [editing, setEditing] = useState<Series | null>(null);
   const [deleting, setDeleting] = useState<Series | null>(null);
 
@@ -71,12 +73,22 @@ export function SeriesList({
             </svg>
             Серия
           </button>
+          <button
+            type="button"
+            onClick={() => setAddingItem(true)}
+            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-600"
+          >
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Предмет
+          </button>
         </div>
       </div>
 
       {series.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          В этой коллекции пока нет серий. Создайте первую кнопкой «+ Серия» — затем добавьте в неё предмет.
+          В этой коллекции пока нет предметов. Добавьте первый кнопкой «+ Предмет» — его серия появится здесь.
         </p>
       ) : (
         <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -123,6 +135,9 @@ export function SeriesList({
         </ul>
       )}
 
+      {addingItem && (
+        <ItemFormModal mode="create" collectionId={collectionId} onClose={() => setAddingItem(false)} />
+      )}
       {creating && (
         <SeriesFormModal mode="create" onClose={() => setCreating(false)} />
       )}

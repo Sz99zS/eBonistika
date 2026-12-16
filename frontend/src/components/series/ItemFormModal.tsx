@@ -238,7 +238,8 @@ export function ItemFormModal({
     const personalPayload = {
       condition,
       isOwned,
-      purchaseDate: purchaseDate.trim() || null,
+      // Полночь UTC: дату без смещения бэк трактует в локальной зоне, и Postgres (timestamptz) отвечает 500.
+      purchaseDate: purchaseDate ? `${purchaseDate.slice(0, 10)}T00:00:00Z` : null,
       purchasePrice: priceNum != null && Number.isFinite(priceNum) ? priceNum : null,
       purchaseCurrency: purchaseCurrency.trim() || null,
       comment: comment.trim() || null,
