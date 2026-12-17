@@ -31,7 +31,7 @@ public class ItemsService(AppDbContext db)
             i.Comment));
 
     // seriesId — вычленяем предметы коллекции по серии через Edition, у Item нет прямого FK на Series.
-    public async Task<List<ItemDto>> GetAllAsync(Guid? collectionId, Guid? seriesId)
+    public async Task<List<ItemDto>> GetAllAsync(Guid? collectionId, Guid? seriesId, CancellationToken ct)
     {
         var query = db.Items.AsQueryable();
 
@@ -41,11 +41,11 @@ public class ItemsService(AppDbContext db)
         if (seriesId.HasValue)
             query = query.Where(i => i.Edition.SeriesId == seriesId.Value);
 
-        return await Project(query).ToListAsync();
+        return await Project(query).ToListAsync(ct);
     }
 
     /// <summary>Список серий, реально представленных предметами данной коллекции (для дрилл-дауна в UI).</summary>
-    public async Task<List<SeriesDto>> GetSeriesInCollectionAsync(Guid collectionId) =>
+    public async Task<List<SeriesDto>> GetSeriesInCollectionAsync(Guid collectionId, CancellationToken ct) =>
         await db.Series
             .Where(s => s.Editions.Any(e => e.Items.Any(i => i.CollectionId == collectionId)))
             .Select(s => new SeriesDto(
@@ -57,15 +57,15 @@ public class ItemsService(AppDbContext db)
                 s.YearFrom,
                 s.YearTo,
                 s.Editions.Count))
-            .ToListAsync();
+            .ToListAsync(ct);
 
-    public async Task<ItemDto?> GetByIdAsync(Guid id) =>
-        await Project(db.Items.Where(i => i.Id == id)).FirstOrDefaultAsync();
+    public async Task<ItemDto?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        await Project(db.Items.Where(i => i.Id == id)).FirstOrDefaultAsync(ct);
 
-    public async Task<ItemDto?> CreateAsync(CreateItemDto dto)
+    public async Task<ItemDto?> CreateAsync(CreateItemDto dto, CancellationToken ct)
     {
-        if (!await db.Collections.AnyAsync(c => c.Id == dto.CollectionId)) return null;
-        if (!await db.Editions.AnyAsync(e => e.Id == dto.EditionId)) return null;
+        if (!await db.Collections.AnyAsync(c => c.Id == dto.CollectionId, ct)) return null;
+        if (!await db.Editions.AnyAsync(e => e.Id == dto.EditionId, ct)) return null;
 
         var item = new Item
         {
@@ -80,13 +80,13 @@ public class ItemsService(AppDbContext db)
             Comment = dto.Comment
         };
         db.Items.Add(item);
-        await db.SaveChangesAsync();
-        return await GetByIdAsync(item.Id);
+        await db.SaveChangesAsync(ct);
+        return await GetByIdAsync(item.Id, ct);
     }
 
-    public async Task<ItemDto?> UpdateAsync(Guid id, UpdateItemDto dto)
+    public async Task<ItemDto?> UpdateAsync(Guid id, UpdateItemDto dto, CancellationToken ct)
     {
-        var item = await db.Items.FindAsync(id);
+        var item = await db.Items.FindAsync([id], ct);
         if (item is null) return null;
 
         item.Condition = dto.Condition;
@@ -95,16 +95,16 @@ public class ItemsService(AppDbContext db)
         item.PurchasePrice = dto.PurchasePrice;
         item.PurchaseCurrency = dto.PurchaseCurrency;
         item.Comment = dto.Comment;
-        await db.SaveChangesAsync();
-        return await GetByIdAsync(item.Id);
+        await db.SaveChangesAsync(ct);
+        return await GetByIdAsync(item.Id, ct);
     }
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken ct)
     {
-        var item = await db.Items.FindAsync(id);
+        var item = await db.Items.FindAsync([id], ct);
         if (item is null) return false;
         db.Items.Remove(item);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
         return true;
     }
 }

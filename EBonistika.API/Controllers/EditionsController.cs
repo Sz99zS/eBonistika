@@ -9,20 +9,20 @@ namespace EBonistika.API.Controllers;
 public class EditionsController(EditionsService editionsService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<EditionDto>>> GetAll([FromQuery] Guid? seriesId) =>
-        Ok(await editionsService.GetAllAsync(seriesId));
+    public async Task<ActionResult<List<EditionDto>>> GetAll([FromQuery] Guid? seriesId, CancellationToken ct) =>
+        Ok(await editionsService.GetAllAsync(seriesId, ct));
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<EditionDto>> GetById(Guid id)
+    public async Task<ActionResult<EditionDto>> GetById(Guid id, CancellationToken ct)
     {
-        var edition = await editionsService.GetByIdAsync(id);
+        var edition = await editionsService.GetByIdAsync(id, ct);
         return edition is null ? NotFound() : Ok(edition);
     }
 
     [HttpPost]
-    public async Task<ActionResult<EditionDto>> Create([FromBody] CreateEditionDto dto)
+    public async Task<ActionResult<EditionDto>> Create([FromBody] CreateEditionDto dto, CancellationToken ct)
     {
-        var result = await editionsService.CreateAsync(dto);
+        var result = await editionsService.CreateAsync(dto, ct);
         return result.Status switch
         {
             EditionMutationStatus.NotFound => NotFound(),
@@ -32,9 +32,9 @@ public class EditionsController(EditionsService editionsService) : ControllerBas
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<EditionDto>> Update(Guid id, [FromBody] UpdateEditionDto dto)
+    public async Task<ActionResult<EditionDto>> Update(Guid id, [FromBody] UpdateEditionDto dto, CancellationToken ct)
     {
-        var result = await editionsService.UpdateAsync(id, dto);
+        var result = await editionsService.UpdateAsync(id, dto, ct);
         return result.Status switch
         {
             EditionMutationStatus.NotFound => NotFound(),
@@ -44,9 +44,9 @@ public class EditionsController(EditionsService editionsService) : ControllerBas
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        var status = await editionsService.DeleteAsync(id);
+        var status = await editionsService.DeleteAsync(id, ct);
         return status switch
         {
             DeleteStatus.NotFound => NotFound(),

@@ -18,22 +18,22 @@ public class SeriesService(AppDbContext db)
             s.YearTo,
             s.Editions.Count));
 
-    public async Task<List<SeriesDto>> GetAllAsync(Guid? countryId)
+    public async Task<List<SeriesDto>> GetAllAsync(Guid? countryId, CancellationToken ct)
     {
         var query = db.Series.AsQueryable();
 
         if (countryId.HasValue)
             query = query.Where(s => s.CountryId == countryId.Value);
 
-        return await Project(query).ToListAsync();
+        return await Project(query).ToListAsync(ct);
     }
 
-    public async Task<SeriesDto?> GetByIdAsync(Guid id) =>
-        await Project(db.Series.Where(s => s.Id == id)).FirstOrDefaultAsync();
+    public async Task<SeriesDto?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        await Project(db.Series.Where(s => s.Id == id)).FirstOrDefaultAsync(ct);
 
-    public async Task<SeriesDto?> CreateAsync(CreateSeriesDto dto)
+    public async Task<SeriesDto?> CreateAsync(CreateSeriesDto dto, CancellationToken ct)
     {
-        if (!await db.Countries.AnyAsync(c => c.Id == dto.CountryId))
+        if (!await db.Countries.AnyAsync(c => c.Id == dto.CountryId, ct))
             return null;
 
         var series = new Series
@@ -46,32 +46,32 @@ public class SeriesService(AppDbContext db)
             YearTo = dto.YearTo
         };
         db.Series.Add(series);
-        await db.SaveChangesAsync();
-        return await GetByIdAsync(series.Id);
+        await db.SaveChangesAsync(ct);
+        return await GetByIdAsync(series.Id, ct);
     }
 
-    public async Task<SeriesDto?> UpdateAsync(Guid id, UpdateSeriesDto dto)
+    public async Task<SeriesDto?> UpdateAsync(Guid id, UpdateSeriesDto dto, CancellationToken ct)
     {
-        var series = await db.Series.FindAsync(id);
+        var series = await db.Series.FindAsync([id], ct);
         if (series is null) return null;
         series.Name = dto.Name;
         series.Kind = dto.Kind;
         series.YearFrom = dto.YearFrom;
         series.YearTo = dto.YearTo;
-        await db.SaveChangesAsync();
-        return await GetByIdAsync(series.Id);
+        await db.SaveChangesAsync(ct);
+        return await GetByIdAsync(series.Id, ct);
     }
 
-    public async Task<DeleteStatus> DeleteAsync(Guid id)
+    public async Task<DeleteStatus> DeleteAsync(Guid id, CancellationToken ct)
     {
-        var series = await db.Series.FindAsync(id);
+        var series = await db.Series.FindAsync([id], ct);
         if (series is null) return DeleteStatus.NotFound;
 
-        if (await db.Editions.AnyAsync(e => e.SeriesId == id))
+        if (await db.Editions.AnyAsync(e => e.SeriesId == id, ct))
             return DeleteStatus.InUse;
 
         db.Series.Remove(series);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
         return DeleteStatus.Deleted;
     }
 }

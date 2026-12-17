@@ -30,37 +30,37 @@ public class EditionsService(AppDbContext db)
             e.ReverseUrl,
             e.Items.Count));
 
-    public async Task<List<EditionDto>> GetAllAsync(Guid? seriesId)
+    public async Task<List<EditionDto>> GetAllAsync(Guid? seriesId, CancellationToken ct)
     {
         var query = db.Editions.AsQueryable();
 
         if (seriesId.HasValue)
             query = query.Where(e => e.SeriesId == seriesId.Value);
 
-        return await Project(query).ToListAsync();
+        return await Project(query).ToListAsync(ct);
     }
 
-    public async Task<EditionDto?> GetByIdAsync(Guid id) =>
-        await Project(db.Editions.Where(e => e.Id == id)).FirstOrDefaultAsync();
+    public async Task<EditionDto?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        await Project(db.Editions.Where(e => e.Id == id)).FirstOrDefaultAsync(ct);
 
     /// <summary>
     /// Проверка дублей делается в приложении (не DB-констрейнтом): ищем Edition
     /// с идентичным набором каталожных полей внутри той же серии.
     /// </summary>
-    private Task<bool> HasDuplicateAsync(Guid seriesId, string value, string currency, int yearPrinted, Guid? excludeId) =>
+    private Task<bool> HasDuplicateAsync(Guid seriesId, string value, string currency, int yearPrinted, Guid? excludeId, CancellationToken ct) =>
         db.Editions.AnyAsync(e =>
             e.SeriesId == seriesId &&
             e.Value == value &&
             e.Currency == currency &&
             e.YearPrinted == yearPrinted &&
-            (excludeId == null || e.Id != excludeId));
+            (excludeId == null || e.Id != excludeId), ct);
 
-    public async Task<EditionMutationResult> CreateAsync(CreateEditionDto dto)
+    public async Task<EditionMutationResult> CreateAsync(CreateEditionDto dto, CancellationToken ct)
     {
-        if (!await db.Series.AnyAsync(s => s.Id == dto.SeriesId))
+        if (!await db.Series.AnyAsync(s => s.Id == dto.SeriesId, ct))
             return EditionMutationResult.NotFound();
 
-        if (await HasDuplicateAsync(dto.SeriesId, dto.Value, dto.Currency, dto.YearPrinted, excludeId: null))
+        if (await HasDuplicateAsync(dto.SeriesId, dto.Value, dto.Currency, dto.YearPrinted, excludeId: null, ct))
             return EditionMutationResult.Invalid("Такой выпуск уже есть в каталоге этой серии.");
 
         var edition = new Edition
@@ -74,16 +74,16 @@ public class EditionsService(AppDbContext db)
             ReverseUrl = dto.ReverseUrl
         };
         db.Editions.Add(edition);
-        await db.SaveChangesAsync();
-        return EditionMutationResult.Ok((await GetByIdAsync(edition.Id))!);
+        await db.SaveChangesAsync(ct);
+        return EditionMutationResult.Ok((await GetByIdAsync(edition.Id, ct))!);
     }
 
-    public async Task<EditionMutationResult> UpdateAsync(Guid id, UpdateEditionDto dto)
+    public async Task<EditionMutationResult> UpdateAsync(Guid id, UpdateEditionDto dto, CancellationToken ct)
     {
-        var edition = await db.Editions.FindAsync(id);
+        var edition = await db.Editions.FindAsync([id], ct);
         if (edition is null) return EditionMutationResult.NotFound();
 
-        if (await HasDuplicateAsync(edition.SeriesId, dto.Value, dto.Currency, dto.YearPrinted, excludeId: id))
+        if (await HasDuplicateAsync(edition.SeriesId, dto.Value, dto.Currency, dto.YearPrinted, excludeId: id, ct))
             return EditionMutationResult.Invalid("Такой выпуск уже есть в каталоге этой серии.");
 
         edition.Value = dto.Value;
@@ -91,20 +91,20 @@ public class EditionsService(AppDbContext db)
         edition.YearPrinted = dto.YearPrinted;
         edition.ObverseUrl = dto.ObverseUrl;
         edition.ReverseUrl = dto.ReverseUrl;
-        await db.SaveChangesAsync();
-        return EditionMutationResult.Ok((await GetByIdAsync(edition.Id))!);
+        await db.SaveChangesAsync(ct);
+        return EditionMutationResult.Ok((await GetByIdAsync(edition.Id, ct))!);
     }
 
-    public async Task<DeleteStatus> DeleteAsync(Guid id)
+    public async Task<DeleteStatus> DeleteAsync(Guid id, CancellationToken ct)
     {
-        var edition = await db.Editions.FindAsync(id);
+        var edition = await db.Editions.FindAsync([id], ct);
         if (edition is null) return DeleteStatus.NotFound;
 
-        if (await db.Items.AnyAsync(i => i.EditionId == id))
+        if (await db.Items.AnyAsync(i => i.EditionId == id, ct))
             return DeleteStatus.InUse;
 
         db.Editions.Remove(edition);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
         return DeleteStatus.Deleted;
     }
 }
