@@ -1,4 +1,4 @@
-export type ItemKind = "coin" | "banknote";
+import type { Edition } from "./edition";
 
 export type ItemCondition =
   | "UNC"
@@ -13,25 +13,11 @@ export type ItemCondition =
 export interface Item {
   id: string;
   collectionId: string;
-  seriesId: string;
-  kind: ItemKind;
-
-  nominal: string;
-  currency: string;
-  country: string;
-  year: number;
-
+  edition: Edition;
   condition: ItemCondition;
-  count: number;
-  yearFrom: number;
-  yearTo: number;
-
+  isOwned: boolean;
+  purchaseDate: string | null;
   purchasePrice: number | null;
   purchaseCurrency: string | null;
-  purchaseDate: string | null;
-
-  notes: string;
-
-  obverseUrl: string | null;
-  reverseUrl: string | null;
+  comment: string | null;
 }

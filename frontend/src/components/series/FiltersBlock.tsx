@@ -1,23 +1,16 @@
 "use client";
 
-import type { ItemCondition, ItemKind } from "@/types";
+import type { ItemCondition } from "@/types";
 
 const CONDITIONS: ItemCondition[] = ["UNC", "AU", "XF", "VF", "F", "VG", "G", "P"];
-const KINDS: { value: ItemKind | "all"; label: string }[] = [
-  { value: "all", label: "Все" },
-  { value: "coin", label: "Монеты" },
-  { value: "banknote", label: "Банкноты" },
-];
 
 export interface FiltersState {
-  kind: ItemKind | "all";
   condition: ItemCondition | "all";
   yearFrom: string;
   yearTo: string;
 }
 
 export const DEFAULT_FILTERS: FiltersState = {
-  kind: "all",
   condition: "all",
   yearFrom: "",
   yearTo: "",
@@ -41,22 +34,7 @@ export function FiltersBlock({
       <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
         Filters
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex flex-col gap-1 text-xs text-slate-500">
-          Тип
-          <select
-            value={value.kind}
-            onChange={(e) => set("kind", e.target.value as FiltersState["kind"])}
-            className={cls}
-          >
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-xs text-slate-500">
           Состояние
           <select
